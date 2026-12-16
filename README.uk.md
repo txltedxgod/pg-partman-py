@@ -2,18 +2,31 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
-Automated timeseries table partitioning and retention manager for PostgreSQL in Python
+CLI-утиліта та планувальник на **Python** і **psycopg** для автоматичного створення щоденних декларативних партицій PostgreSQL (`CREATE TABLE ... PARTITION OF`) та видалення застарілих партицій за політикою зберігання.
+
+---
 
 ## Швидкий старт
 
 ```bash
-docker build -t pg-partman-py .
-docker run --rm pg-partman-py
+pip install -r requirements.txt
+pip install -e .
+pg-partman --config=config.example.yaml --once
 ```
 
+### Docker
+
 ```bash
-pip install -r requirements.txt
-pytest
+docker build -t pg-partman-py .
+docker run --rm -v $(pwd)/config.example.yaml:/etc/pg-partman/config.yaml pg-partman-py
+```
+
+## Тестування та лінтинг
+
+```bash
+pip install -r requirements.txt pytest ruff
+ruff check .
+pytest -v tests/
 ```
 
 ## Ліцензія
