@@ -1,5 +1,7 @@
 # pg-partman-py
 
+[English](README.md) · [Українська](README.uk.md)
+
 > Automated **timeseries table partitioning and retention lifecycle daemon** for **PostgreSQL 14+** in Python.
 
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python)](https://python.org)
