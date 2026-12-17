@@ -2,49 +2,58 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
-> Automated **timeseries table partitioning and retention lifecycle daemon** for **PostgreSQL 14+** in Python.
+[![CI](https://github.com/txltedxgod/pg-partman-py/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/pg-partman-py/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
 
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python)](https://python.org)
-[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL_14%2B-336791?style=flat-square&logo=postgresql)](https://postgresql.org)
-[![CI](https://img.shields.io/badge/CI-Passing-238636?style=flat-square&logo=githubactions)](https://github.com/txltedxgod/pg-partman-py/actions)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker)](https://docker.com)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+graph LR
 
-`#postgresql` `#partitioning` `#timeseries` `#database-admin` `#devops` `#python` `#maintenance`
+## Highlights
+
+- **Focused Python codebase** — structured around `.ruff_cache/ (0.17.5, CACHEDIR.TAG)`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
 
 ---
 
-## 🏛️ Timeseries Partitioning Lifecycle
+## Architecture
 
 ```mermaid
-graph LR
-    Master[Master Table: http_logs] -->|Range: 2026-08-15| P1[http_logs_p20260815]
-    Master -->|Range: 2026-08-16| P2[http_logs_p20260816]
-    Master -->|Range: 2026-08-17 (Today)| P3[http_logs_p20260817 Active]
-    Master -->|Range: 2026-08-18 (Future)| P4[http_logs_p20260818 Pre-created]
-
-    Daemon((pg-partman Daemon)) -->|1. Pre-make +7 days ahead| P4
-    Daemon -->|2. Drop partitions > retention_days| Dropped[(Deleted Old Tables)]
+flowchart LR
+    CLI[Client / HTTP] --> API[FastAPI / App Entrypoint]
+    API --> SVC[Core Logic & Storage]
 ```
 
----
+## Project layout
 
-## Features
+```text
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+config.example.yaml
+pg_partman/ (main.py, manager.py, sql_templates.py)
+pyproject.toml
+requirements.txt
+tests/ (test_partman.py)
+```
 
-- **Automated Partition Pre-Creation:** Automatically calculates date ranges and runs `CREATE TABLE ... PARTITION OF` days in advance.
-- **Configurable Retention:** Prunes tables older than `retention_days` to reclaim disk space automatically.
-- **Zero Query Interruption:** Uses native PostgreSQL declarative partitioning.
-
-## Quick Start
+## Quick start
 
 ```bash
-# 1. Install CLI
-pip install -r requirements.txt
-pip install -e .
-
-# 2. Run maintenance once
+pip install -r requirements.txt && pip install -e .
 pg-partman --config=config.example.yaml --once
-
-# 3. Run as continuous daily daemon
-pg-partman --config=config.example.yaml
 ```
+
+### Docker
+
+```bash
+docker build -t pg-partman-py .
+```
+
+## Testing
+
+```bash
+ruff check .
+pytest -v tests/
+```
+
+## License
+
+[MIT](LICENSE)
